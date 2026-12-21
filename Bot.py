@@ -78,7 +78,7 @@ def main_menu_text(name: str) -> str:
 
 def buy_text(name: str) -> str:
     return (
-        f'{name} ,Купить исклюзивные фулы можно @plop77_platno\n'
+        f'{name} ,Купить исклюзивные фулы можно @plop91773\n'
         "━━━━━━━━━━━━━━━━━━━━━━\n"
         "Цена от — 15 ⭐\n"
         "━━━━━━━━━━━━━━━━━━━━━━\n"
