@@ -28,11 +28,17 @@ STAGE1_TEXT_VARIANTS = [
     "Не пролистывай ❗ видел у plop77",
     "Заслуживает внимания  plop77",
     "Беzплатно plop77",
+    "Забрал у plop77",
+    "Там всё есть, клянусь plop77",
+    "Без переходников plop77",
+    "Уже лежит у plop77",
+    "Ребята, привет, видел у plop77",
 ]
 
 
 class FunnelStates(StatesGroup):
     gift_intro = State()
+    gift_sub_check = State()
     stage1 = State()
     stage2 = State()
     subscribe_wait_1 = State()
@@ -82,13 +88,22 @@ def kb_gift_intro() -> InlineKeyboardMarkup:
     )
 
 
+def kb_gift_sub_check() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="🚀 Я подписался", callback_data="stage1_after_sub")],
+            [InlineKeyboardButton(text="❌ Вернуться", callback_data="back_main")],
+        ]
+    )
+
+
 def main_menu_text(name: str) -> str:
     return f"👋 Приветствую {name} !\n\n👇 Выбери, что тебе нужно:"
 
 
 def buy_text(name: str) -> str:
     return (
-        f'{name} ,Купить исклюзивные фулы можно @plop91773\n'
+        f'{name} ,Купить исклюзивные фулы можно @plop77_platno\n'
         "━━━━━━━━━━━━━━━━━━━━━━\n"
         "Цена от — 15 ⭐\n"
         "━━━━━━━━━━━━━━━━━━━━━━\n"
@@ -101,6 +116,13 @@ def gift_intro_text() -> str:
         "<b>🎁 Получение бесплатных видео</b>\n\n"
         "Чтобы открыть доступ к видео, выполни пару шагов.\n\n"
         "Подпишись на канал: https://t.me/+gvK6zHK5olFmNTMy"
+    )
+
+
+def gift_sub_check_text() -> str:
+    return (
+        "<b>Стоп, кажись ты не подписался на канал ❗😡 А ну ка подпишись</b>\n\n"
+        "https://t.me/+gvK6zHK5olFmNTMy"
     )
 
 
@@ -198,6 +220,17 @@ async def cb_gift(callback: CallbackQuery, state: FSMContext) -> None:
 
 @dp.callback_query(F.data == "stage1_start")
 async def cb_stage1_start(callback: CallbackQuery, state: FSMContext) -> None:
+    await state.set_state(FunnelStates.gift_sub_check)
+    await callback.message.answer(
+        gift_sub_check_text(),
+        reply_markup=kb_gift_sub_check(),
+        link_preview_options=LinkPreviewOptions(is_disabled=True),
+    )
+    await callback.answer()
+
+
+@dp.callback_query(F.data == "stage1_after_sub")
+async def cb_stage1_after_sub(callback: CallbackQuery, state: FSMContext) -> None:
     user_id = callback.from_user.id
     USER_PHOTO_HASHES[user_id] = set()
     variant = random.choice(STAGE1_TEXT_VARIANTS)
