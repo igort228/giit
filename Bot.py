@@ -1,6 +1,7 @@
 import asyncio
 import hashlib
 import os
+import random
 from typing import Dict, Set
 
 from aiogram import Bot, Dispatcher, F
@@ -19,6 +20,15 @@ from aiogram.types import (
 )
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "9064182806:AAFiWmgPXR5yh5qVOzE-kZEKgOF3KjD5fWs")
+
+STAGE1_TEXT_VARIANTS = [
+    "Не благодарите plop77",
+    "Люди видел в тгка plop77",
+    "Не нужно много слов. Нужно просто нажать и посмотреть plop77",
+    "Не пролистывай ❗ видел у plop77",
+    "Заслуживает внимания  plop77",
+    "Беzплатно plop77",
+]
 
 
 class FunnelStates(StatesGroup):
@@ -49,7 +59,7 @@ def kb_main() -> InlineKeyboardMarkup:
         inline_keyboard=[
             [
                 InlineKeyboardButton(text="⭐ Купить", callback_data="buy"),
-                InlineKeyboardButton(text="🎁 Подарок", callback_data="gift"),
+                InlineKeyboardButton(text="🎁 Бесплатно", callback_data="gift"),
             ]
         ]
     )
@@ -78,7 +88,7 @@ def main_menu_text(name: str) -> str:
 
 def buy_text(name: str) -> str:
     return (
-        f'{name} ,Купить исклюзивные фулы можно @plop91773\n'
+        f'{name} ,Купить исклюзивные фулы можно @plop77_platno\n'
         "━━━━━━━━━━━━━━━━━━━━━━\n"
         "Цена от — 15 ⭐\n"
         "━━━━━━━━━━━━━━━━━━━━━━\n"
@@ -94,29 +104,27 @@ def gift_intro_text() -> str:
     )
 
 
-def stage1_text() -> str:
+def stage1_text(variant: str) -> str:
     return (
-        "📌 Этап 1 из 3\n\n"
+        "<b>📌 Этап 1 из 3</b>\n\n"
         "Напиши 10 комментариев под тик токами на тему брат и сестра или актаву2012 \n\n"
-        "📝 Твой текст:\n"
-        "Заслуживает внимания  plop77\n"
-        "Не благодарите видел у plop77\n\n"
-        "📸 Сделай скриншоты этих комментариев и отправь их сюда.\n\n"
-        "❗️ ВАЖНО: На скриншоте должен быть виден лайк, который ты поставил на свой комментарий!"
+        "<b>📝 Твой текст:</b>\n"
+        f"<code>{variant}</code>\n\n"
+        "<b>📸 Сделай скриншоты этих комментариев и отправь их сюда.\n\n"
+        "❗️ ВАЖНО: На скриншоте должен быть виден лайк, который ты поставил на свой комментарий!</b>"
     )
 
 
 def stage2_text() -> str:
+    stage2_copy = "не зря plop77\nВидел у plop77\nСкинул plop77"
     return (
-        "📌 Этап 2 из 3\n\n"
+        "<b>📌 Этап 2 из 3</b>\n\n"
         "Найди 5 комментов («где найти?», «где посмотреть», «скиньте»).\n"
         "Ответь на них и лайкни свой комментарий.\n\n"
-        "📝 Твой текст:\n"
-        "не зря plop77 \n"
-        "Видел у plop77\n"
-        "Скинул plop77\n\n"
-        "📸 Отправь ровно 5 скриншотов.\n\n"
-        "❗️ ВАЖНО: На каждом скриншоте должен быть виден лайк, который ты поставил на свой ответ!"
+        "<b>📝 Твой текст:</b>\n"
+        f"<code>{stage2_copy}</code>\n\n"
+        "<b>📸 Отправь ровно 5 скриншотов.\n\n"
+        "❗️ ВАЖНО: На каждом скриншоте должен быть виден лайк, который ты поставил на свой ответ!</b>"
     )
 
 
@@ -192,9 +200,10 @@ async def cb_gift(callback: CallbackQuery, state: FSMContext) -> None:
 async def cb_stage1_start(callback: CallbackQuery, state: FSMContext) -> None:
     user_id = callback.from_user.id
     USER_PHOTO_HASHES[user_id] = set()
+    variant = random.choice(STAGE1_TEXT_VARIANTS)
     await state.set_state(FunnelStates.stage1)
-    await state.update_data(stage_count=0)
-    await callback.message.answer(stage1_text(), reply_markup=kb_back_only())
+    await state.update_data(stage_count=0, stage1_variant=variant)
+    await callback.message.answer(stage1_text(variant), reply_markup=kb_back_only())
     await callback.answer()
 
 
